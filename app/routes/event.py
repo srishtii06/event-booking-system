@@ -1,8 +1,9 @@
 from app.utils.helper import serialize_document
 from fastapi import APIRouter, Depends, HTTPException
 
+from app.services.queue_service import enqueue
+
 from app.auth.dependancies import (
-    get_current_user,
     require_role,
 )
 
@@ -15,7 +16,11 @@ from app.services.event_service import (
     create_event,
     get_events,
     get_event,
+    update_event
 )
+
+ROLE_ORGANIZER = "organizer"
+ROLE_CUSTOMER = "customer"
 
 router = APIRouter(
     prefix="/events",
@@ -25,11 +30,11 @@ router = APIRouter(
 @router.post("")
 async def create_new_event(
     data: CreateEventRequest,
-    user=Depends(require_role("organizer")),
+    user=Depends(require_role(ROLE_ORGANIZER)),
 ):
     return await create_event(
         data,
-        serialize_document(user),
+        str(user["_id"]),
     )
 
 @router.get("")
@@ -49,11 +54,7 @@ async def fetch_event(event_id: str):
 
     return serialize_document(event)
 
-from app.services.queue_service import enqueue
-from app.services.event_service import update_event
 
-ROLE_ORGANIZER = "organizer"
-ROLE_CUSTOMER = "customer"
 
 @router.put("/{event_id}")
 async def update_existing_event(

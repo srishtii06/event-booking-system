@@ -13,7 +13,7 @@ async def create_event(data, organizer_id):
         "date": data.date,
         "totalTickets": data.totalTickets,
         "availableTickets": data.totalTickets,
-        "organizerId": organizer_id,
+        "organizerId": ObjectId(organizer_id),
         "createdAt": datetime.now(timezone.utc),
         "updatedAt": datetime.now(timezone.utc),
     }
@@ -22,7 +22,7 @@ async def create_event(data, organizer_id):
 
     event["_id"] = str(result.inserted_id)
 
-    return event
+    return serialize_document(event)
 
 async def get_events():
     cursor = events_collection.find()
@@ -60,6 +60,9 @@ async def update_event(event_id: str, data, user):
 
     if not event:
         raise ValueError("Event not found")
+    
+    print(event["organizerId"])
+    print(user["_id"])
 
     if event["organizerId"] != user["_id"]:
         raise PermissionError("You are not allowed to update this event")

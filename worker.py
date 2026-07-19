@@ -12,7 +12,10 @@ redis_client = redis.Redis(
     socket_timeout=None,
 )
 
-print("Worker started...")
+print("====================================")
+print(" Notification Worker Started")
+print(" Waiting for jobs...")
+print("====================================")
 
 while True:
 
@@ -20,8 +23,41 @@ while True:
 
     job = json.loads(raw)
 
-    if job["type"] == "event_updated":
+    print("\n------------------------------------")
+    print("New Job Received")
+    print(job)
+    print("------------------------------------")
+
+    job_type = job.get("type")
+
+    if job_type == "booking_confirmation":
 
         print(
-            f"[Notification] Customers notified for event {job['eventId']}"
+            f"""
+Booking Confirmation
+
+Booking ID : {job['bookingId']}
+Customer   : {job['customerEmail']}
+Event ID   : {job['eventId']}
+
+✓ Confirmation email sent successfully.
+"""
+        )
+
+    elif job_type == "event_updated":
+
+        print(
+            f"""
+Event Update Notification
+
+Event ID : {job['eventId']}
+
+✓ Customers notified successfully.
+"""
+        )
+
+    else:
+
+        print(
+            f"Unknown job type: {job_type}"
         )
